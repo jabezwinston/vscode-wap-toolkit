@@ -6,12 +6,14 @@ on:
   # Manual runs build the VSIX and keep it as a workflow artifact (no release upload).
   workflow_dispatch:
 
-permissions:
-  contents: write
+# Each job asks for what it needs.
+permissions: {}
 
 jobs:
   build:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     steps:
       - uses: actions/checkout@v7
 
@@ -37,7 +39,7 @@ jobs:
         id: package
         run: |
           VSIX="$(node -p "const p=require('./package.json'); p.name + '-' + p.version").vsix"
-          npx --yes @vscode/vsce@4.1.0 package --out "$VSIX"
+          npx --yes @vscode/vsce@4.1.1 package --out "$VSIX"
           echo "vsix=$VSIX" >> "$GITHUB_OUTPUT"
 
       - uses: actions/upload-artifact@v7
@@ -51,3 +53,32 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: gh release upload "${{ github.event.release.tag_name }}" "${{ steps.package.outputs.vsix }}" --clobber
+
+  # Trusted publishing (OIDC): no tokens or secrets. The Visual Studio
+  # Marketplace and Open VSX trust this repository's release.yml, so renaming
+  # this file breaks publishing. This job never checks out or runs the
+  # repository's code: it publishes the VSIX attached to the release.
+  publish:
+    needs: build
+    if: github.event_name == 'release' && !github.event.release.prerelease
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/setup-node@v7
+        with:
+          node-version: lts/*
+
+      - name: Download the VSIX attached to the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.event.release.tag_name }}
+        run: gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --pattern '*.vsix'
+
+      # --skip-duplicate: a re-run after one store failed leaves the other alone.
+      - name: Publish to the Visual Studio Marketplace
+        run: npx --yes @vscode/vsce@4.1.1 publish --oidc --skip-duplicate --packagePath *.vsix
+
+      - name: Publish to Open VSX
+        run: npx --yes ovsx@1.4.0 publish *.vsix --trusted-publishing --skip-duplicate

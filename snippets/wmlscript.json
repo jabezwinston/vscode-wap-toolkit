@@ -2,7 +2,7 @@
   "WMLScript Function": {
     "prefix": "func",
     "body": [
-      "function ${1:name}(${2:params}) {",
+      "function ${1:helper}(${2:x}) {",
       "  $0",
       "};"
     ],
@@ -11,7 +11,7 @@
   "WMLScript Extern Function": {
     "prefix": "extern",
     "body": [
-      "extern function ${1:name}(${2:params}) {",
+      "extern function ${1:main}(${2:x}) {",
       "  $0",
       "};"
     ],
@@ -20,7 +20,7 @@
   "Variable Declaration": {
     "prefix": "var",
     "body": [
-      "var ${1:name} = ${2:value};"
+      "var ${1:x} = ${2:0};"
     ],
     "description": "Variable declaration"
   },
@@ -163,7 +163,7 @@
   "URL.loadString": {
     "prefix": "loadstr",
     "body": [
-      "URL.loadString(${1:url}, ${2:\"text/plain\"})"
+      "URL.loadString(${1:\"data.txt\"}, ${2:\"text/plain\"})"
     ],
     "description": "Load content from URL"
   },

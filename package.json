@@ -2,7 +2,7 @@
   "name": "wap-toolkit",
   "displayName": "WAP Toolkit",
   "description": "Complete toolkit for WML & WMLScript authoring, preview and debugging",
-  "version": "0.7.0",
+  "version": "0.8.0",
   "publisher": "jabezwinston",
   "license": "Apache-2.0",
   "repository": {
@@ -32,7 +32,7 @@
     "workspaceContains:**/*.wmlc",
     "onDebug"
   ],
-  "main": "./out/extension.js",
+  "main": "./out/vscode/extension.js",
   "contributes": {
     "languages": [
       {
@@ -198,7 +198,7 @@
       },
       {
         "command": "wml.openBrowser",
-        "title": "Browser",
+        "title": "WAP Browser",
         "category": "WAP Toolkit",
         "icon": "$(globe)"
       },
@@ -213,6 +213,16 @@
         "title": "Debug WAP Browser",
         "category": "WAP Toolkit",
         "icon": "$(debug-alt)"
+      },
+      {
+        "command": "wml.createWtlsCertificates",
+        "title": "Create WTLS Certificates",
+        "category": "WAP Toolkit"
+      },
+      {
+        "command": "wml.importWtlsCa",
+        "title": "Import WTLS CA Certificate",
+        "category": "WAP Toolkit"
       }
     ],
     "keybindings": [
@@ -266,6 +276,11 @@
         }
       ],
       "explorer/context": [
+        {
+          "command": "wml.importWtlsCa",
+          "when": "resourceExtname == .wtls",
+          "group": "wml"
+        },
         {
           "command": "wml.convertToWbxml",
           "when": "resourceExtname == .wml",
@@ -385,7 +400,7 @@
                   "preview",
                   "browser"
                 ],
-                "description": "What to attach to: the WML preview webview ('preview', default) or the WAP Browser's bytecode VM ('browser')",
+                "description": "What to attach to: the WML preview ('preview', default) or the WAP Browser ('browser'); either runs its WMLScript on the page runtime's VM",
                 "default": "preview"
               }
             }
@@ -423,7 +438,7 @@
           },
           {
             "label": "WMLScript: Debug WAP Browser (attach)",
-            "description": "Debug WMLScript running on the bytecode VM in the WAP Browser",
+            "description": "Debug the WMLScript the WAP Browser runs",
             "body": {
               "type": "wmlscript",
               "request": "attach",
@@ -463,6 +478,33 @@
           "default": 9201,
           "description": "WSP connection-oriented (UDP) port for the WAP server"
         },
+        "wap.wtlsPort": {
+          "type": "number",
+          "default": 9202,
+          "description": "WSP connectionless over WTLS (UDP) port for the WAP server (WAP-261). Its certificate comes from \"WAP Toolkit: Create WTLS Certificates\"; without one it offers anonymous key exchange only."
+        },
+        "wap.wtlsCoPort": {
+          "type": "number",
+          "default": 9203,
+          "description": "WSP connection-oriented over WTLS (UDP) port for the WAP server (WAP-261)"
+        },
+        "wap.deviceProfile": {
+          "type": "string",
+          "default": "wap1-generic",
+          "enum": [
+            "wap1-generic",
+            "microwap-esp32",
+            "microwap-pc",
+            "unlimited"
+          ],
+          "enumDescriptions": [
+            "A WAP 1.x phone with the specifications' defaults: replies of 1400 bytes (WSP 8.3.3), ten history entries (WML 1.3 12.2.1)",
+            "MicroWAP (wap-browser-c) on an ESP32: a 4.5 KB deck arena, 16 variables, a 3 KB script arena (docs/limits.md)",
+            "MicroWAP (wap-browser-c), desktop build: a 44 KB deck arena, 64 variables, a 6 KB script arena (docs/limits.md)",
+            "No limits: the figures alone"
+          ],
+          "markdownDescription": "The phone page memory is measured against: MEM warnings in the Problems panel, the report after Compile WML and Compile WMLScript, hovers on `<wml>` and `<card>`, the preview's Memory drawer and the WAP Browser's Page info."
+        },
         "wap.httpPort": {
           "type": "number",
           "default": 3003,
@@ -488,15 +530,18 @@
   },
   "scripts": {
     "vscode:prepublish": "npm run compile",
-    "copy-assets": "mkdir -p out/wmlRender out/browser out/shared && cp src/wmlRender/*.js src/wmlRender/*.css out/wmlRender/ && cp src/browser/*.js src/browser/*.css src/browser/*.html out/browser/ && cp src/shared/*.js src/shared/*.css out/shared/",
-    "compile": "tsc -p ./ && npm run copy-assets",
-    "watch": "npm run copy-assets && tsc -watch -p ./",
-    "test": "tsc -p ./ && node --test test/*.test.js"
+    "compile": "tsc -p ./ && tsc -p tsconfig.core.json && node build/webview.mjs",
+    "watch": "node build/watch.mjs",
+    "test": "npm run compile && node build/test.mjs",
+    "format": "node build/format.mjs",
+    "format-check": "node build/format.mjs --check"
   },
   "devDependencies": {
     "@types/node": "^20.10.0",
     "@types/vscode": "^1.85.0",
-    "typescript": "^5.3.2"
+    "acorn": "^8.19.0",
+    "jsdom": "^24.1.3",
+    "typescript": "~5.9.3"
   },
   "dependencies": {
     "jpeg-js": "^0.4.4"

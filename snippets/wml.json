@@ -264,7 +264,7 @@
     "prefix": "fieldset",
     "body": [
       "<fieldset title=\"${1:Section}\">",
-      "  $0",
+      "  ${2:Name:} <input name=\"${3:field}\"/>$0",
       "</fieldset>"
     ],
     "description": "Fieldset"

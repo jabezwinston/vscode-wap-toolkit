@@ -1,0 +1,96 @@
+/*
+ * Copyright (C) 2026 Jabez Winston
+ *
+ * SPDX-License-Identifier: Apache-2.0
+ *
+ * Date : 20-Mar-2026
+ *
+ * The WML preview page around the phone: its toolbar (the deck, its cards,
+ * Phone / Plain), the frame or the plain screen, and the status line.
+ * Chromium 30: no custom properties, grid or flex gap (vscode-theme.css recolours).
+ */
+
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: #181818;
+    color: #e7e7e7;
+    min-height: 100vh;
+}
+
+.preview-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    padding: 6px 12px;
+    background: #252526;
+    border-bottom: 1px solid #2b2b2b;
+    font-size: 12px;
+}
+.preview-toolbar > * { margin: 2px 8px 2px 0; }
+.toolbar-title { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* the deck's name and the switch on one line, its cards on the next, all of the width */
+.toolbar-title { -webkit-box-flex: 1; flex: 1; min-width: 0; max-width: none; }
+.card-tabs { -webkit-box-ordinal-group: 4; order: 3; -webkit-flex-basis: 100%; flex-basis: 100%; min-width: 0; overflow-x: auto; white-space: nowrap; }
+.card-tabs::-webkit-scrollbar { height: 4px; }
+.card-tabs::-webkit-scrollbar-thumb { background: #555; border-radius: 2px; }
+.toolbar-group button {
+    background: none;
+    border: none;
+    border-radius: 4px;
+    padding: 3px 8px;
+    margin-right: 2px;
+    color: #9d9d9d;
+    font-size: 12px;
+    cursor: pointer;
+}
+.card-tabs button { font-family: Consolas, 'Courier New', monospace; }
+.toolbar-group button:hover { color: #e7e7e7; }
+.toolbar-group button[aria-pressed="true"] { background: #37373d; color: #fff; }
+
+.preview-stage { padding: 20px 12px; }
+.preview-stage .wap-phone-frame { margin: 0 auto; }
+
+/* plain: the screen alone, wider, no frame */
+.plain .wap-phone-frame { width: 100%; max-width: 480px; border-radius: 6px; box-shadow: none; }
+.plain .phone-header { border-radius: 6px 6px 0 0; }
+.plain .phone-screen { height: auto; min-height: 200px; max-height: none; }
+
+.preview-status {
+    max-width: 480px;
+    margin: 10px auto 0;
+    font-size: 11px;
+    color: #9d9d9d;
+    text-align: center;
+    word-wrap: break-word;
+}
+.preview-status.error { color: #f48771; }
+
+/* ── Memory: the badge in the toolbar, the report in a drawer under it ── */
+
+.memory-badge {
+    background: none;
+    border: 1px solid #3c3c3c;
+    border-radius: 10px;
+    padding: 1px 8px;
+    color: #b4b4b4;
+    font: inherit;
+    font-size: 11px;
+    cursor: pointer;
+    white-space: nowrap;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.memory-badge:hover { color: #e7e7e7; }
+.memory-badge[aria-expanded="true"] { background: #37373d; color: #fff; }
+.memory-badge.over { border-color: #e0645a; color: #e0645a; }
+.memory-drawer {
+    display: none;
+    padding: 4px 12px 8px;
+    background: #1f1f1f;
+    border-bottom: 1px solid #2b2b2b;
+    max-height: 45vh;
+    overflow-y: auto;
+}

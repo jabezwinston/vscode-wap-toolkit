@@ -1,0 +1,443 @@
+/*
+ * Copyright (C) 2026 Jabez Winston
+ *
+ * SPDX-License-Identifier: Apache-2.0
+ *
+ * Date : 20-Mar-2026
+ *
+ * The page runtime's look: the phone frame, a card's content and its
+ * controls, the select picker, WMLScript dialogs, the refusal panel. The
+ * same in every host; vscode-theme.css recolours it inside VS Code, the
+ * Android app's theme.css on the phone. The classes are those of
+ * docs/render-dom.md. Chromium 30: no custom properties, grid or flex gap.
+ */
+
+/* ── Phone frame ─────────────────────────────────────────── */
+
+/* thin dark scrollbars inside the phone (WebKit's own, which Chromium 30 has) */
+.phone-screen::-webkit-scrollbar, .wml-picker-list::-webkit-scrollbar, .wml-refusal-list::-webkit-scrollbar { width: 6px; height: 6px; }
+.phone-screen::-webkit-scrollbar-thumb, .wml-picker-list::-webkit-scrollbar-thumb, .wml-refusal-list::-webkit-scrollbar-thumb {
+    background: #3a3a66; border-radius: 3px;
+}
+.phone-screen::-webkit-scrollbar-track, .wml-picker-list::-webkit-scrollbar-track, .wml-refusal-list::-webkit-scrollbar-track { background: transparent; }
+
+.wap-phone-frame {
+    width: 280px;
+    background: #1a1a2e;
+    border-radius: 20px;
+    border: 1px solid #3c3c3c;
+    overflow: hidden;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
+    position: relative;
+}
+.phone-header {
+    padding: 10px 14px 8px;
+    border-bottom: 1px solid #262645;
+    color: #4fc3f7;
+    font-size: 14px;
+    font-weight: 500;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    min-height: 32px;
+}
+/* A fixed size, as on a device: a long card scrolls inside the screen. */
+.phone-screen {
+    color: #eee;
+    height: 380px;
+    overflow-y: auto;
+    padding: 8px 12px;
+    font-size: 15px;
+    line-height: 1.4;
+    font-family: 'Courier New', monospace;
+    position: relative;
+}
+.phone-softkeys {
+    background: #141428;
+    padding: 4px;
+    display: flex;
+    justify-content: space-between;
+    border-top: 1px solid #262645;
+    position: relative;
+}
+.softkey {
+    background: none;
+    color: #4fc3f7;
+    border: none;
+    padding: 6px 12px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: 500;
+    min-width: 50px;
+}
+.softkey:hover { background: #262645; }
+.softkey:empty { visibility: hidden; }
+
+.softkey-menu {
+    display: none;
+    position: absolute;
+    bottom: 100%;
+    left: 0;
+    background: #141428;
+    border: 1px solid #262645;
+    border-radius: 4px;
+    min-width: 140px;
+    margin-bottom: 4px;
+    z-index: 100;
+    box-shadow: 0 -4px 12px rgba(0, 0, 0, 0.5);
+}
+.softkey-menu.visible { display: block; }
+.softkey-menu-item {
+    display: block;
+    width: 100%;
+    padding: 8px 12px;
+    background: none;
+    border: none;
+    color: #4fc3f7;
+    font-size: 14px;
+    text-align: left;
+    cursor: pointer;
+    border-bottom: 1px solid #262645;
+}
+.softkey-menu-item:last-child { border-bottom: none; }
+.softkey-menu-item:hover, .softkey-menu-item:focus { background: #262645; outline: none; }
+.softkey-menu-overlay {
+    display: none;
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    z-index: 99;
+}
+.softkey-menu-overlay.visible { display: block; }
+
+/* ── WMLScript dialogs (WMLScript Libraries: 12) ─────────── */
+
+.dialog-overlay {
+    display: none;
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: rgba(0, 0, 0, 0.5);
+    z-index: 200;
+    justify-content: center;
+    align-items: center;
+}
+.dialog-overlay.visible { display: flex; }
+.dialog-box {
+    background: #2a2a2a;
+    border: 1px solid #555;
+    border-radius: 8px;
+    padding: 16px;
+    min-width: 240px;
+    max-width: 260px;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.5);
+    color: #eee;
+}
+.dialog-message { font-size: 13px; margin-bottom: 12px; word-wrap: break-word; white-space: pre-wrap; }
+.dialog-input {
+    width: 100%;
+    background: #1a1a1a;
+    color: #eee;
+    border: 1px solid #555;
+    border-radius: 3px;
+    padding: 4px 8px;
+    font-size: 13px;
+    margin-bottom: 12px;
+    outline: none;
+    box-sizing: border-box;
+}
+.dialog-input:focus { border-color: #4fc3f7; }
+.dialog-buttons { display: flex; justify-content: flex-end; }
+.dialog-btn {
+    background: #333;
+    color: #4fc3f7;
+    border: none;
+    border-radius: 4px;
+    padding: 5px 16px;
+    margin-left: 8px;
+    cursor: pointer;
+    font-size: 13px;
+}
+.dialog-btn:hover { background: #444; }
+.dialog-btn.primary { background: #4fc3f7; color: #0b1a24; }
+.dialog-btn.primary:hover { background: #81d4fa; }
+
+/* ── A card's content (WML 1.3: 11.8) ────────────────────── */
+
+.wml-card { padding: 2px 0; }
+.wml-body { word-wrap: break-word; }
+.wml-p { margin: 4px 0; }
+.wml-p.align-C { text-align: center; }
+.wml-p.align-R { text-align: right; }
+.wml-nowrap { white-space: nowrap; overflow-x: auto; }
+.wml-pre { white-space: pre; font-family: 'Courier New', monospace; margin: 4px 0; overflow-x: auto; }
+.wml-b, .wml-strong { font-weight: bold; }
+.wml-i, .wml-em { font-style: italic; }
+.wml-u { text-decoration: underline; }
+.wml-big { font-size: 1.2em; }
+.wml-small { font-size: 0.85em; }
+
+/* links: clear tap targets */
+.wml-link {
+    color: #4fc3f7;
+    text-decoration: underline;
+    cursor: pointer;
+    padding: 1px 0;
+}
+.wml-link:hover, .wml-link:focus { color: #81d4fa; background: #262645; outline: none; border-radius: 2px; }
+
+/* images: the picture, or its alt text while there is none (WML 1.3: 11.9).
+   Two screen pixels to an image pixel: WBMP art was drawn for phone screens
+   of about 100 dpi and fonts 8 to 10 pixels high, so at 1:1 beside this
+   13px text a 128-pixel logo fills half the screen and an icon is a line
+   high. At 2x a 128-pixel image spans the screen, as it did on the phone.
+   Pixelated keeps the 1-bit edges hard; zoom scales width, height, hspace
+   and vspace alike, and max-width is in the zoomed space (50% = the screen).
+   (WAP-Browser-Android drew them so first.) */
+.wml-img {
+    zoom: 2;
+    max-width: 50%;
+    image-rendering: -webkit-optimize-contrast;
+    image-rendering: pixelated;
+    vertical-align: bottom;
+}
+.wml-alt { color: #9d9dc0; font-style: italic; }
+
+.wml-table { border-collapse: collapse; margin: 4px 0; width: 100%; }
+.wml-table td { padding: 2px 4px; border: 1px solid #262645; vertical-align: top; }
+.wml-table td.align-L { text-align: left; }
+.wml-table td.align-C { text-align: center; }
+.wml-table td.align-R { text-align: right; }
+
+/* min-width: a fieldset is min-content wide by default, so its fields' own widths would push it off the screen */
+.wml-fieldset { border: 1px solid #33335a; border-radius: 6px; padding: 4px 8px 6px; margin: 6px 0; min-width: 0; }
+.wml-legend { color: #9d9dc0; font-size: 12px; padding: 0 4px; }
+
+/* ── Controls (WML 1.3: 11.6) ────────────────────────────── */
+
+.wml-field { display: block; margin: 6px 0; }
+/* A control is a block, so it ends its line itself: the <br/> written after
+   it (as WML writes one after every field) would only add an empty line.
+   A second <br/> still gives the blank line it asks for. */
+.wml-field + br, .wml-fieldset + br, .wml-table + br { display: none; }
+.wml-field-title { display: block; font-size: 12px; color: #9d9dc0; margin-bottom: 2px; }
+
+/* text box */
+.wml-input {
+    display: block;
+    width: 100%;
+    box-sizing: border-box;
+    background: #10101f;
+    color: #eee;
+    border: 1px solid #3a3a66;
+    border-radius: 4px;
+    padding: 5px 8px;
+    font-family: inherit;
+    font-size: 15px;
+    outline: none;
+}
+.wml-input:focus { border-color: #4fc3f7; background: #14142a; }
+.wml-input::-webkit-input-placeholder { color: #66668a; }
+.wml-hint { display: block; font-size: 11px; color: #77779a; margin-top: 2px; }
+.wml-reason { display: block; font-size: 11px; color: #ff8a80; margin-top: 2px; }
+.wml-invalid .wml-input { border-color: #ff8a80; }
+
+/* dropdown and multi-select: the chosen value and a chevron */
+.wml-select {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    box-sizing: border-box;
+    background: #10101f;
+    color: #eee;
+    border: 1px solid #3a3a66;
+    border-radius: 4px;
+    padding: 5px 8px;
+    font-family: inherit;
+    font-size: 15px;
+    text-align: left;
+    cursor: pointer;
+}
+.wml-select:hover, .wml-select:focus { border-color: #4fc3f7; outline: none; }
+.wml-select-value { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.wml-chevron { color: #4fc3f7; margin-left: 8px; }
+
+/* the picker: a list over the card */
+.wml-picker-overlay {
+    position: absolute;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: rgba(0, 0, 0, 0.55);
+    z-index: 150;
+    display: flex;
+    align-items: flex-end;
+}
+.wml-picker {
+    width: 100%;
+    max-height: 90%;
+    display: flex;
+    flex-direction: column;
+    background: #1d1d36;
+    border-top: 1px solid #3a3a66;
+    border-radius: 8px 8px 0 0;
+    box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.5);
+}
+.wml-picker-title { padding: 8px 12px; font-size: 13px; color: #9d9dc0; border-bottom: 1px solid #2c2c52; }
+.wml-picker-list { overflow-y: auto; -webkit-box-flex: 1; flex: 1; }
+.wml-picker-group { padding: 6px 12px 2px; font-size: 12px; font-weight: bold; color: #9d9dc0; }
+.wml-picker-row {
+    display: flex;
+    align-items: center;
+    width: 100%;
+    background: none;
+    border: none;
+    color: #eee;
+    padding: 8px 12px;
+    font-family: inherit;
+    font-size: 15px;
+    text-align: left;
+    cursor: pointer;
+}
+.wml-picker-row.wml-in-group { padding-left: 24px; }
+.wml-picker-row:hover, .wml-picker-row:focus { background: #262645; outline: none; }
+.wml-radio, .wml-check {
+    display: inline-block;
+    width: 12px;
+    height: 12px;
+    margin-right: 10px;
+    border: 1px solid #66668a;
+    -webkit-flex-shrink: 0;
+    flex-shrink: 0;
+}
+.wml-radio { border-radius: 50%; }
+.wml-check { border-radius: 2px; }
+.wml-picked .wml-radio, .wml-picked .wml-check { background: #4fc3f7; border-color: #4fc3f7; }
+.wml-picked .wml-radio { box-shadow: inset 0 0 0 2px #1d1d36; }
+/* The tick: the box's two borders, turned. */
+.wml-picked .wml-check:after {
+    content: '';
+    display: block;
+    width: 3px;
+    height: 7px;
+    margin: 1px auto 0;
+    border: solid #1d1d36;
+    border-width: 0 2px 2px 0;
+    -webkit-transform: rotate(45deg);
+    transform: rotate(45deg);
+}
+.wml-picker-buttons { display: flex; justify-content: flex-end; padding: 8px; border-top: 1px solid #2c2c52; }
+
+.wml-button {
+    background: #2c2c52;
+    color: #4fc3f7;
+    border: none;
+    border-radius: 4px;
+    padding: 5px 12px;
+    margin-left: 6px;
+    font-size: 13px;
+    cursor: pointer;
+}
+.wml-button:hover, .wml-button:focus { background: #3a3a66; outline: none; }
+.wml-button.wml-primary { background: #4fc3f7; color: #0b1a24; }
+
+/* ── Badges: what is not plain WML ───────────────────────── */
+
+.wml-badges { margin-bottom: 4px; }
+.wml-badge {
+    display: inline-block;
+    font-family: -apple-system, 'Segoe UI', Roboto, sans-serif;
+    font-size: 10px;
+    padding: 1px 6px;
+    border-radius: 8px;
+    margin-right: 4px;
+    background: #3a3a66;
+    color: #ddd;
+}
+.wml-badge-invalid { background: #7a2a2a; color: #ffd6d6; }
+.wml-badge-notwml { background: #5a4a1a; color: #ffeebb; }
+.wml-badge-fallback { background: #2a4a5a; color: #d6f0ff; }
+
+/* ── The padlock: the page came over WTLS or TLS ─────────── */
+
+/* A body and its shackle, in the title's own colour; at the end of #card-title.
+   Sized as content boxes, whatever box-sizing the host's chrome sets. */
+.wml-padlock {
+    display: inline-block;
+    position: relative;
+    box-sizing: content-box;
+    width: 9px;
+    height: 7px;
+    margin: 5px 0 0 6px;
+    border-radius: 1px;
+    background: currentColor;
+    vertical-align: top;
+}
+.wml-padlock:before {
+    content: '';
+    position: absolute;
+    box-sizing: content-box;
+    left: 1px;
+    top: -5px;
+    width: 3px;
+    height: 4px;
+    border: 2px solid currentColor;
+    border-bottom: 0;
+    border-radius: 4px 4px 0 0;
+}
+/* A server the user accepted, not verified: the body hollow. */
+.wml-padlock-accepted {
+    background: transparent;
+    border: 2px solid currentColor;
+    width: 5px;
+    height: 3px;
+}
+.wml-padlock-accepted:before { left: -1px; top: -7px; }
+
+/* ── The refusal panel (WML 1.3: 12.3) ───────────────────── */
+
+.wml-refusal {
+    font-family: -apple-system, 'Segoe UI', Roboto, sans-serif;
+    font-size: 12px;
+    color: #eee;
+    background: #2a1a1a;
+    border: 1px solid #7a2a2a;
+    border-radius: 6px;
+    padding: 8px;
+    margin-bottom: 8px;
+}
+.wml-refusal-title { font-weight: bold; color: #ff8a80; margin-bottom: 4px; }
+.wml-refusal-summary { color: #ccc; margin-bottom: 6px; word-wrap: break-word; }
+.wml-refusal-list { list-style: none; padding: 0; margin: 0 0 8px; max-height: 220px; overflow: auto; }
+.wml-diag { margin-bottom: 6px; }
+.wml-diag-text { font-family: 'Courier New', monospace; font-size: 11px; margin: 0; }
+.wml-diag-head, .wml-diag-note { white-space: pre-wrap; word-wrap: break-word; }
+.wml-diag-note { padding-left: 2em; }
+/* The source line and its underline scroll sideways rather than wrap, so the carets stay under the span. */
+.wml-diag-excerpt { white-space: pre; overflow-x: auto; font: inherit; margin: 2px 0; }
+.wml-diag-warning .wml-diag-text { color: #ffd580; }
+.wml-diag-error .wml-diag-text { color: #ffb4ab; }
+.wml-refusal-buttons { text-align: right; }
+
+.wml-empty { color: #77779a; text-align: center; margin-top: 40px; }
+.wml-page-text .wml-pre { white-space: pre-wrap; word-wrap: break-word; }
+
+/* ── The memory report (Page info, the preview's Memory drawer) ─── */
+/* Colours from the surroundings (a dark panel in VS Code, light or dark on
+   Android); a figure past the device profile in a red that reads on both. */
+
+.wml-memory-head { margin: 4px 0 6px; }
+.wml-memory-profile { font: inherit; font-size: 12px; max-width: 100%; }
+.wml-memory-source { font-size: 11px; opacity: 0.7; margin-top: 2px; word-wrap: break-word; }
+.wml-memory-title { font-weight: 600; font-size: 12px; margin: 10px 0 2px; }
+.wml-memory { border-collapse: collapse; width: 100%; table-layout: fixed; font-size: 12px; }
+.wml-memory th, .wml-memory td {
+    text-align: left;
+    vertical-align: top;
+    padding: 3px 6px 3px 0;
+    border-bottom: 1px solid rgba(128, 128, 128, 0.25);
+    font-weight: normal;
+}
+.wml-memory th { width: 36%; word-wrap: break-word; }
+.wml-memory td { word-wrap: break-word; }
+.wml-memory-detail { font-size: 11px; opacity: 0.75; margin-top: 1px; word-wrap: break-word; }
+.wml-memory-over th, .wml-memory-over .wml-memory-figure { color: #e0645a; font-weight: 600; }
+.wml-memory-over th:before { content: '\26A0\FE0E  '; }

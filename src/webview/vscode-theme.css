@@ -1,0 +1,57 @@
+/*
+ * Copyright (C) 2026 Jabez Winston
+ *
+ * SPDX-License-Identifier: Apache-2.0
+ *
+ * Date : 09-Apr-2026
+ *
+ * Inside VS Code only: the preview page in the editor's colours. The one
+ * runtime stylesheet that uses var(--vscode-*), which a phone has not.
+ */
+
+body { background: var(--vscode-editorGroup-emptyBackground, #181818); color: var(--vscode-foreground, #e7e7e7); }
+.preview-toolbar { background: var(--vscode-sideBar-background, #252526); border-bottom-color: var(--vscode-panel-border, #2b2b2b); }
+.toolbar-group button { color: var(--vscode-descriptionForeground, #9d9d9d); }
+.toolbar-group button:hover { color: var(--vscode-foreground, #e7e7e7); }
+.toolbar-group button[aria-pressed="true"] {
+    background: var(--vscode-toolbar-activeBackground, #37373d);
+    color: var(--vscode-foreground, #fff);
+}
+.card-tabs button { font-family: var(--vscode-editor-font-family, monospace); }
+.preview-status { color: var(--vscode-descriptionForeground, #9d9d9d); }
+.preview-status.error { color: var(--vscode-errorForeground, #f48771); }
+.wml-refusal { font-family: var(--vscode-font-family, sans-serif); }
+.wml-diag-text { font-family: var(--vscode-editor-font-family, monospace); }
+
+/* the WAP Browser's chrome (browser.css) */
+.browser-chrome, .panel, .browser-menu, .img-context-menu { background: var(--vscode-sideBar-background, #252526); }
+.browser-chrome, .panel-header, .panel-footer { border-color: var(--vscode-panel-border, #2b2b2b); }
+.phone-container { background: var(--vscode-editorGroup-emptyBackground, #181818); }
+.address-bar button { color: var(--vscode-icon-foreground, #cccccc); }
+.address-bar button:hover, .panel-close:hover { background: var(--vscode-toolbar-hoverBackground, #37373d); }
+.address-bar button.active { background: var(--vscode-statusBarItem-warningBackground, #7a5c00); }
+#url-input, .settings-input {
+    background: var(--vscode-input-background, #3c3c3c);
+    color: var(--vscode-input-foreground, #eeeeee);
+    border-color: var(--vscode-input-border, transparent);
+}
+#url-input { font-family: var(--vscode-editor-font-family, monospace); }
+#url-input:focus, .settings-input:focus { border-color: var(--vscode-focusBorder, #007acc); }
+.status-bar, .item-meta, .settings-label, .panel-empty { color: var(--vscode-descriptionForeground, #9d9d9d); }
+.status-bar.error { color: var(--vscode-errorForeground, #f48771); }
+.browser-menu, .img-context-menu { border-color: var(--vscode-menu-border, #454545); }
+.menu-item { color: var(--vscode-menu-foreground, #cccccc); }
+.menu-item:hover, .menu-item:focus {
+    background: var(--vscode-menu-selectionBackground, #094771);
+    color: var(--vscode-menu-selectionForeground, #ffffff);
+}
+.panel-item:hover { background: var(--vscode-list-hoverBackground, #2a2d2e); }
+.item-name { color: var(--vscode-foreground, #cccccc); }
+.panel-header { color: var(--vscode-sideBarTitle-foreground, #bbbbbb); }
+
+.memory-badge { color: var(--vscode-descriptionForeground, #b4b4b4); border-color: var(--vscode-panel-border, #3c3c3c); }
+.memory-badge:hover { color: var(--vscode-foreground, #e7e7e7); }
+.memory-badge[aria-expanded="true"] { background: var(--vscode-toolbar-activeBackground, #37373d); color: var(--vscode-foreground, #fff); }
+.memory-badge.over { border-color: var(--vscode-editorWarning-foreground, #e0645a); color: var(--vscode-editorWarning-foreground, #e0645a); }
+.memory-drawer { background: var(--vscode-editor-background, #1f1f1f); border-bottom-color: var(--vscode-panel-border, #2b2b2b); }
+.wml-memory-over th, .wml-memory-over .wml-memory-figure { color: var(--vscode-editorWarning-foreground, #e0645a); }

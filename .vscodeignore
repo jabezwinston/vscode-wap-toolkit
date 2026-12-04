@@ -7,10 +7,12 @@ src/**
 .DS_Store
 *.vsix
 .gitignore
-tsconfig.json
+tsconfig*.json
+build/**
 *.sh
 idea.md
 wap-browser.md
+todo.md
 docs/**
 nmit/**
 examples/**
@@ -18,3 +20,4 @@ wap-sites/**
 test/**
 *.wmlc
 *.wmlsc
+node_modules/**/.github/**

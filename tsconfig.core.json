@@ -1,0 +1,19 @@
+{
+  "//": [
+    "A type check only (no output): src/core must not touch the DOM, Node or",
+    "vscode, and may use only the ES2015+ members src/webview/polyfills.js",
+    "provides on Chromium 30 (build/es5-floor.d.ts). Timers, sockets, files and",
+    "randomness reach core through ports."
+  ],
+  "compilerOptions": {
+    "noEmit": true,
+    "target": "ES5",
+    "lib": ["ES5", "ES2015.Collection", "ES2015.Promise", "ES2015.Iterable", "ES2015.Symbol"],
+    "types": [],
+    "downlevelIteration": true,
+    "strict": true,
+    "skipLibCheck": true,
+    "forceConsistentCasingInFileNames": true
+  },
+  "include": ["src/core/**/*.ts", "build/es5-floor.d.ts"]
+}

@@ -1,4 +1,9 @@
 {
+  "//": [
+    "The Node build: the extension (src/vscode, the legacy modules until they go),",
+    "src/node, src/core and src/api.ts, emitted as CommonJS into out/. src/webview",
+    "is the page runtime: it is bundled by tsconfig.webview.json, not here."
+  ],
   "compilerOptions": {
     "module": "commonjs",
     "target": "ES2020",
@@ -12,9 +17,11 @@
     "forceConsistentCasingInFileNames": true,
     "resolveJsonModule": true
   },
+  "include": ["src/**/*.ts"],
   "exclude": [
     "node_modules",
     ".vscode-test",
-    "out"
+    "out",
+    "src/webview/**"
   ]
 }

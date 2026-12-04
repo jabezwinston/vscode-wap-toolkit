@@ -1,0 +1,29 @@
+{
+  "//": [
+    "The page runtime: src/webview and the src/core it uses, emitted by tsc as",
+    "ONE ES5 AMD file. build/webview.mjs wraps it with src/webview/amd-loader.js",
+    "and checks it parses at ecmaVersion 5, giving out/webview/wap-runtime.js:",
+    "the same bundle for VS Code webviews, the external-browser preview and the",
+    "Android app (Chromium 30). Not composite: 'prepend' no longer exists, so",
+    "core's sources are compiled straight into the outFile: all of src/core,",
+    "which is the code every host shares (the KitKat gate exercises it there)."
+  ],
+  "compilerOptions": {
+    "target": "ES5",
+    "module": "amd",
+    "outFile": "out/webview/wap-runtime.amd.js",
+    "rootDir": "src",
+    "lib": ["ES5", "ES2015.Collection", "ES2015.Promise", "ES2015.Iterable", "ES2015.Symbol", "DOM"],
+    "types": [],
+    "moduleResolution": "node",
+    "downlevelIteration": true,
+    "strict": true,
+    "skipLibCheck": true,
+    "forceConsistentCasingInFileNames": true,
+    "noEmitOnError": true,
+    "removeComments": false,
+    "sourceMap": false
+  },
+  "files": ["src/webview/index.ts", "build/es5-floor.d.ts"],
+  "include": ["src/core/**/*.ts"]
+}

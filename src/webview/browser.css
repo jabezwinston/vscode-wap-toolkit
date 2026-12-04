@@ -1,0 +1,196 @@
+/*
+ * Copyright (C) 2026 Jabez Winston
+ *
+ * SPDX-License-Identifier: Apache-2.0
+ *
+ * Date : 09-Apr-2026
+ *
+ * The WAP Browser's chrome around the phone (chrome.html): the address
+ * bar, its menu, the status line, the History / Downloads / Settings
+ * panels and the image menu. The phone, softkeys, dialogs and card content
+ * are wml-elements.css. Chromium 30: no custom properties, grid or flex
+ * gap; flexbox with its -webkit-box fallback (vscode-theme.css recolours).
+ */
+
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; height: 100%; }
+body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: #181818;
+    color: #e7e7e7;
+    display: -webkit-box; -webkit-box-orient: vertical;
+    display: flex; flex-direction: column;
+    overflow: hidden;
+}
+button { font-family: inherit; }
+
+/* ── address bar ───────────────────────────────────────────── */
+
+.browser-chrome {
+    position: relative;
+    -webkit-box-flex: 0; flex-shrink: 0;
+    background: #252526;
+    border-bottom: 1px solid #2b2b2b;
+    padding: 6px 10px;
+}
+.address-bar { display: -webkit-box; -webkit-box-align: center; display: flex; align-items: center; }
+.address-bar > * { margin-right: 4px; }
+.address-bar > *:last-child { margin-right: 0; }
+.address-bar button {
+    -webkit-box-flex: 0; flex-shrink: 0;
+    width: 30px; height: 30px;
+    padding: 0;
+    background: none;
+    color: #cccccc;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    line-height: 0;
+}
+.address-bar button:hover { background: #37373d; }
+.address-bar button:disabled { opacity: 0.4; cursor: default; }
+.address-bar button.active { background: #7a5c00; }
+.address-bar svg {
+    width: 16px; height: 16px;
+    fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round;
+}
+#url-input {
+    -webkit-box-flex: 1; flex: 1;
+    min-width: 0;
+    height: 30px;
+    background: #3c3c3c;
+    color: #eeeeee;
+    border: 1px solid transparent;
+    border-radius: 4px;
+    padding: 4px 10px;
+    font-size: 13px;
+    font-family: Consolas, 'Courier New', monospace;
+    outline: none;
+}
+#url-input:focus { border-color: #007acc; }
+.status-bar {
+    font-size: 11px;
+    color: #9d9d9d;
+    padding: 4px 2px 0;
+    min-height: 16px;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.status-bar.error { color: #f48771; }
+
+/* ── the phone ─────────────────────────────────────────────── */
+
+.phone-container {
+    -webkit-box-flex: 1; flex: 1;
+    overflow: auto;
+    padding: 24px 16px;
+    background: #181818;
+}
+.phone-container .wap-phone-frame { margin: 0 auto; }
+.browser-welcome { text-align: center; padding: 40px 16px; color: #888888; font-size: 12px; }
+
+/* ── menus ─────────────────────────────────────────────────── */
+
+.browser-menu, .img-context-menu {
+    display: none;
+    background: #252526;
+    border: 1px solid #454545;
+    border-radius: 6px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+    min-width: 160px;
+    padding: 4px 0;
+}
+.browser-menu { position: absolute; right: 10px; top: 40px; z-index: 100; }
+.browser-menu.visible { display: block; }
+.img-context-menu { position: fixed; z-index: 300; }
+.menu-item {
+    display: block;
+    width: 100%;
+    background: none;
+    border: none;
+    color: #cccccc;
+    padding: 6px 14px;
+    font-size: 12px;
+    text-align: left;
+    cursor: pointer;
+    white-space: nowrap;
+}
+.menu-item:hover, .menu-item:focus { background: #094771; color: #ffffff; outline: none; }
+
+/* ── panels: a drawer on the right, the deck still in view ──── */
+
+.panel-overlay {
+    display: none;
+    position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+    background: rgba(0, 0, 0, 0.3);
+    z-index: 250;
+}
+.panel-overlay.visible { display: block; }
+.panel {
+    position: absolute; top: 0; right: 0; bottom: 0;
+    width: 320px; max-width: 100%;
+    background: #252526;
+    border-left: 1px solid #2b2b2b;
+    box-shadow: -4px 0 20px rgba(0, 0, 0, 0.4);
+    display: -webkit-box; -webkit-box-orient: vertical;
+    display: flex; flex-direction: column;
+}
+.panel-header {
+    display: -webkit-box; -webkit-box-pack: justify; -webkit-box-align: center;
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 8px 8px 8px 16px;
+    border-bottom: 1px solid #2b2b2b;
+    font-size: 11px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase;
+    color: #bbbbbb;
+}
+.panel-close {
+    background: none; border: none; color: #cccccc;
+    font-size: 14px; cursor: pointer; padding: 2px 8px; border-radius: 4px;
+}
+.panel-close:hover { background: #37373d; }
+.panel-list { -webkit-box-flex: 1; flex: 1; overflow-y: auto; padding: 4px 0; }
+.panel-empty { text-align: center; padding: 24px 16px; color: #888888; font-size: 12px; }
+.panel-item {
+    display: -webkit-box; -webkit-box-align: center;
+    display: flex; align-items: center;
+    padding: 8px 16px;
+}
+.panel-item:hover { background: #2a2d2e; }
+.history-item { cursor: pointer; }
+.item-info { -webkit-box-flex: 1; flex: 1; min-width: 0; margin-right: 8px; }
+.item-name, .item-meta { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.item-name { font-size: 13px; color: #cccccc; }
+.item-meta { font-size: 11px; color: #888888; margin-top: 2px; }
+.item-actions { -webkit-box-flex: 0; flex-shrink: 0; white-space: nowrap; }
+.item-actions .dialog-btn { margin-left: 4px; }
+.panel-footer { padding: 8px 16px; border-top: 1px solid #2b2b2b; text-align: right; }
+.panel-footer .dialog-btn { margin-left: 8px; }
+
+/* ── settings ──────────────────────────────────────────────── */
+
+.settings-body { -webkit-box-flex: 1; flex: 1; overflow-y: auto; padding: 12px 16px; }
+.settings-group { margin-bottom: 12px; }
+.settings-label { display: block; font-size: 12px; color: #888888; margin: 6px 0 4px; }
+.settings-input {
+    display: block;
+    width: 100%;
+    background: #3c3c3c;
+    color: #eeeeee;
+    border: 1px solid transparent;
+    border-radius: 4px;
+    padding: 5px 8px;
+    font-size: 13px;
+    outline: none;
+}
+.settings-input:focus { border-color: #007acc; }
+.settings-row { white-space: nowrap; }
+.settings-row > * { vertical-align: middle; }
+.settings-input-short { display: inline-block; width: 80px; }
+.settings-x, .settings-unit { color: #888888; font-size: 12px; margin: 0 6px; }
+
+/* ── Page info: what is on screen, and its memory against a device profile ── */
+
+#pageinfo-list { padding: 8px 16px; font-size: 12px; }
+.pageinfo-facts { border-collapse: collapse; width: 100%; margin-bottom: 8px; }
+.pageinfo-facts th, .pageinfo-facts td { text-align: left; vertical-align: top; padding: 3px 8px 3px 0; }
+.pageinfo-facts th { font-weight: 600; white-space: nowrap; color: #9d9d9d; }
+.pageinfo-facts td { word-wrap: break-word; word-break: break-all; }
