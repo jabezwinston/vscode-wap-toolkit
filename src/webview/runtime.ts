@@ -275,22 +275,15 @@ export class Runtime {
             list.appendChild(item);
         }
         panel.appendChild(list);
-        const buttons = el('div', 'wml-refusal-buttons');
-        const anyway = el('button', 'wml-button wml-show-anyway', r.kind === 'deck' ? 'Show anyway' : 'Run anyway') as HTMLButtonElement;
-        on(anyway, 'click', () => { this.ua.showAnyway(); });
-        buttons.appendChild(anyway);
-        // Back closes the refusal onto the card under it; a first deck refused has none.
-        if (this.ua.view()) {
-            const dismiss = el('button', 'wml-button', 'Back') as HTMLButtonElement;
-            on(dismiss, 'click', () => { this.ua.dismiss(); });
-            buttons.appendChild(dismiss);
-        }
+        // Show anyway and Back are the softkeys' (drawChrome); only what has
+        // no softkey is a button here.
         if (this.host.viewSource) {
+            const buttons = el('div', 'wml-refusal-buttons');
             const src = el('button', 'wml-button', 'View source') as HTMLButtonElement;
             on(src, 'click', () => { this.host.viewSource!(r.url, r.source); });
             buttons.appendChild(src);
+            panel.appendChild(buttons);
         }
-        panel.appendChild(buttons);
         const cards = this.screen.querySelectorAll('.wml-card');
         for (let i = 0; i < cards.length; i++) { (cards[i] as HTMLElement).style.visibility = 'hidden'; }
         this.screen.insertBefore(panel, this.screen.firstChild);

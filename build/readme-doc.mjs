@@ -4,10 +4,12 @@
  *
  *  SPDX-License-Identifier: Apache-2.0
  *
- *  Writes README.md's Commands and Settings tables from package.json (the
- *  contributed commands, their keybindings, and the configuration), between
- *  the <!-- commands --> and <!-- settings --> markers, so the README never
- *  lists a command or setting the extension does not have.
+ *  Keeps README.md's Commands and Settings tables, between the
+ *  <!-- commands --> and <!-- settings --> markers, in step with package.json
+ *  (the contributed commands, their keybindings, and the configuration). The
+ *  README chooses which rows to list, and may leave a table out; each listed
+ *  row is rewritten from package.json, and a row for a command or setting the
+ *  extension does not have is an error.
  *
  *      node build/readme-doc.mjs           write them
  *      node build/readme-doc.mjs --check   exit 1 if they are out of date
@@ -31,7 +33,7 @@ function commands(pkg) {
         seen[c.command] = true;
         lines.push(`| ${cell((c.category ? c.category + ': ' : '') + c.title)} | ${keys[c.command] || ''} |`);
     }
-    return lines.join('\n');
+    return lines;
 }
 
 function settings(pkg) {
@@ -44,14 +46,33 @@ function settings(pkg) {
         if (p.enum) { what += ' One of ' + p.enum.map((e) => '`' + e + '`').join(', ') + '.'; }
         lines.push(`| \`${name}\` | ${def} | ${cell(what)} |`);
     }
-    return lines.join('\n');
+    return lines;
 }
 
-function between(text, marker, body) {
+// Each table lists what the README's author chose; the rows it has are rewritten
+// from package.json, and a row for something package.json lacks is an error.
+function between(text, marker, rows) {
     const open = `<!-- ${marker} -->`, close = `<!-- /${marker} -->`;
     const a = text.indexOf(open), b = text.indexOf(close);
+    if (a < 0 && b < 0) { return text; }   // the README leaves this table out
     if (a < 0 || b < a) { throw new Error(`README.md has no ${open} … ${close}`); }
-    return text.substring(0, a + open.length) + '\n' + body + '\n' + text.substring(b);
+    const byKey = {};
+    for (const row of rows.slice(2)) { byKey[rowKey(row)] = row; }
+    let header = true;
+    const body = text.substring(a + open.length, b).split('\n').map((line) => {
+        const t = line.trim();
+        if (!t.startsWith('|')) { return line; }
+        if (header || t.startsWith('|---')) { header = false; return line; }
+        const row = byKey[rowKey(t)];
+        if (row === undefined) { throw new Error(`README.md's ${marker} table lists ${rowKey(t)}, which package.json does not have`); }
+        return row;
+    });
+    return text.substring(0, a + open.length) + body.join('\n') + text.substring(b);
+}
+
+// a row's first cell, which names the command or setting
+function rowKey(row) {
+    return row.split(' | ')[0].substring(1).trim();
 }
 
 export function render() {

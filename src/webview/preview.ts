@@ -48,6 +48,8 @@ export function preview(opts: PreviewOptions): Runtime {
         post = (msg) => { if (api) { api.postMessage(msg); } };
         listen = (fn) => { on(window, 'message', (e) => { const d = (e as MessageEvent).data; if (d && d.type) { fn(d); } }); };
         host = messageHost(post, listen);
+        // The deck is open in the editor beside the preview: a refusal has no View source.
+        delete host.viewSource;
     } else {
         host = xhrHost();
     }

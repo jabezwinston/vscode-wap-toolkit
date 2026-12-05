@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.8.1
+
+- The error panel for a refused deck no longer repeats the softkeys: **Show
+  anyway** and **Back** are on the softkeys only.
+- Reloading a refused deck shows it once its errors are fixed; the error panel
+  no longer stays.
+- The WML preview's error panel has no **View source**, since the deck is
+  already open beside it. The WAP Browser keeps it.
+- README shortened.
+
 ## 0.8.0
 
 A ground-up rewrite: one implementation of each part of WAP, shared by the

@@ -763,6 +763,9 @@ export class UserAgent {
         if (loaded.status >= 400) { marks.push(`HTTP ${loaded.status}`); }
         if (this.host.onDeckLoaded) { this.host.onDeckLoaded(loaded.url, loaded.source); }
         if (nav.kind === 'reload') {
+            // a reload that now passes ends an earlier refusal of the same deck
+            this.refused = null;
+            this.cachedView = null;
             this.deck = loaded;
             this.card = card;
             this.startTimer(card, 0);

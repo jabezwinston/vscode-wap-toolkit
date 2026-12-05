@@ -116,10 +116,6 @@ export class WmlPreview {
         case 'setPhoneFrame':
             void vscode.workspace.getConfiguration('wap').update('wml.preview.phoneFrame', !!m.show, vscode.ConfigurationTarget.Global);
             return;
-        case 'viewSource':
-            void vscode.workspace.openTextDocument({ content: String(m.source), language: 'wml' })
-                .then((d) => vscode.window.showTextDocument(d, vscode.ViewColumn.Beside));
-            return;
         case 'download': this.download(fromWire(m.res as WireResult)); return;
         case 'console': outputChannel('WAP Toolkit').append(String(m.text)); return;
         }
